@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>にゃんこ改造工房</title>
+<style>
+:root{--bg:#101827;--panel:#1a2940;--panel2:#223550;--ink:#f4f7ff;--muted:#a9bad1;--accent:#7dd3fc;--line:#38506d;--danger:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#203b5a,#101827 55%);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;min-height:100vh}
+header{padding:28px 18px 18px;text-align:center}h1{margin:0;font-size:clamp(25px,5vw,38px);letter-spacing:.04em}header p{color:var(--muted);margin:8px 0 0}
+main{max-width:1000px;margin:auto;padding:12px 16px 50px;display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.panel{background:#17263bdf;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 40px #0004}
+h2{font-size:19px;margin:0 0 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.wide{grid-column:1/-1}label{font-size:13px;color:var(--muted)}input,select,textarea{width:100%;background:#0e1a2a;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--ink);font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)}textarea{min-height:82px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}button{border:0;border-radius:11px;padding:11px 16px;font:700 14px inherit;cursor:pointer;background:var(--accent);color:#092033}button.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}button.danger{background:#4a2330;color:#ffdce3;border:1px solid #854052}
+.preview{border:1px dashed #58718f;border-radius:15px;padding:18px;background:linear-gradient(145deg,#203653,#111e31);min-height:190px}.tag{display:inline-block;padding:4px 9px;border-radius:99px;background:#254b68;color:#bceaff;font-size:12px;margin:0 5px 7px 0}.preview h3{font-size:23px;margin:8px 0}.preview p{color:#d0dced;white-space:pre-wrap}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}.stat{background:#0c1929a8;border-radius:10px;padding:9px}.stat small{display:block;color:var(--muted);font-size:11px}.stat b{font-size:16px}
+.saved{margin-top:18px}.saved-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:#0f1d30;border:1px solid var(--line);border-radius:12px;margin-top:8px}.saved-item strong{display:block}.saved-item small{color:var(--muted)}.saved-actions{display:flex;gap:6px}.saved-actions button{padding:7px 10px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 15px 25px}
+@media(max-width:760px){main{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.panel{padding:16px}}@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>🐾 にゃんこ改造工房</h1><p>元のにゃんこをベースに、自分だけの改造キャラを設計しよう！</p><p class="update-notice">📢 機能は随時追加中です</p></header>
+<main>
+<section class="panel">
+<h2>⚙️ キャラクター設計</h2>
+<form id="editor">
+<div class="grid">
+<div class="field"><label for="base">元になったキャラ（基本キャラ・第1形態）</label><select id="base"><option value="">元キャラを選択</option><optgroup label="基本キャラ・第1形態"><option>ネコ</option><option>タンクネコ</option><option>バトルネコ</option><option>キモネコ</option><option>ウシネコ</option><option>ネコノトリ</option><option>ネコフィッシュ</option><option>ネコトカゲ</option><option>巨人ネコ</option><option>ネコ超人</option></optgroup><option value="__custom">その他・手入力</option></select><input id="baseCustom" placeholder="元キャラ名を入力" style="display:none;margin-top:7px"></div>
+<div class="field"><label for="name">改造後の名前 *</label><input id="name" required placeholder="例：覚醒ネコドラゴン"></div>
+<div class="field"><label for="rarity">レア度</label><select id="rarity"><option>基本</option><option>EX</option><option>レア</option><option>激レア</option><option selected>超激レア</option><option>伝説レア</option></select></div>
+<div class="field"><label for="form">形態</label><select id="form"><option>第1形態</option><option>第2形態</option><option selected>第3形態</option><option>第4形態</option><option>本能・超本能</option><option>その他</option></select></div>
+<div class="field"><label for="attribute">属性・特性</label><input id="attribute" placeholder="例：赤い敵、浮いてる敵に超ダメージ"></div>
+<div class="field"><label for="role">役割</label><select id="role"><option>アタッカー</option><option>壁・盾役</option><option>妨害役</option><option>サポート</option><option>万能型</option><option>その他</option></select></div>
+<div class="field"><label for="hp">体力</label><input id="hp" type="number" min="0" placeholder="例：85000"></div>
+<div class="field"><label for="attack">攻撃力</label><input id="attack" type="number" min="0" placeholder="例：42000"></div>
+<div class="field"><label for="range">射程</label><input id="range" type="number" min="0" placeholder="例：450"></div>
+<div class="field"><label for="cost">コスト</label><input id="cost" type="number" min="0" placeholder="例：3900"></div>
+<div class="field wide"><label for="image">キャラ画像（自分で描いた画像をアップロード）</label><input id="image" type="file" accept="image/*"><small style="color:var(--muted)">画像はこのブラウザ内に保存されます。大きすぎる画像は保存できない場合があります。</small></div>
+<div class="field wide"><label for="changes">改造したところ</label><textarea id="changes" placeholder="色、形、武器、装飾、モチーフなど"></textarea></div>
+<div class="field wide"><label for="description">キャラ説明・能力メモ</label><textarea id="description" placeholder="どんなキャラ？どんな能力を持っている？"></textarea></div>
+</div>
+<div class="actions"><button type="submit">このキャラを保存</button><button class="secondary" type="button" id="clear">入力をリセット</button></div>
+</form>
+</section>
+<section class="panel">
+<h2>🔎 キャラプレビュー</h2>
+<div class="preview" id="preview">
+<div id="imagePreview" style="display:none;margin-bottom:12px"><img id="characterImage" alt="キャラクター画像" style="display:block;max-width:100%;max-height:260px;object-fit:contain;margin:auto;border-radius:12px"></div>
+<span class="tag">超激レア</span><span class="tag">第3形態</span>
+<h3>新しいにゃんこ</h3><p>左のフォームに入力すると、ここに設定が表示されるよ。</p>
+<div class="stats"><div class="stat"><small>体力</small><b>未設定</b></div><div class="stat"><small>攻撃力</small><b>未設定</b></div><div class="stat"><small>射程</small><b>未設定</b></div><div class="stat"><small>コスト</small><b>未設定</b></div></div>
+</div>
+
+<div class="saved" id="feedbackPanel">
+<h2 style="margin:18px 0 8px">🧪 にゃんこ審査員・フィードバック</h2>
+<p style="color:var(--muted);font-size:13px;margin:0 0 10px">入力した性能と設定をチェックして、良いところ・気になるところ・改善案を返すよ！</p>
+<div class="field" style="max-width:260px"><label for="reviewMode">審査の厳しさ</label><select id="reviewMode"><option value="sweet">🍬 甘口審査（ほめ多め・やさしめ）</option><option value="strict">🔥 辛口審査（基準きびしめ）</option></select></div>
+<div class="actions"><button type="button" id="reviewBtn">このキャラを審査する！</button></div>
+<div id="feedbackResult" class="preview" style="margin-top:12px">
+<p>キャラの情報を入力して「このキャラを審査する！」を押してね。</p>
+</div>
+</div>
+
+
+<div class="saved" id="suggestionBox">
+<h2 style="margin:18px 0 8px">💡 機能リクエスト・ご意見箱</h2>
+<p style="color:var(--muted);font-size:13px;margin:0 0 12px">「こんな機能が欲しい！」「ここを直してほしい！」を自由に書いてね。送った内容はこのブラウザ内に保存されるよ。</p>
+<form id="suggestionForm">
+<label for="suggestionType">種類</label>
+<select id="suggestionType" style="width:100%;margin:5px 0 12px;padding:10px;border-radius:10px">
+<option>新機能の提案</option><option>改善してほしいところ</option><option>不具合・バグ報告</option><option>その他の意見</option>
+</select>
+<label for="suggestionTitle">タイトル</label>
+<input id="suggestionTitle" maxlength="80" placeholder="例：第2形態も選べるようにしてほしい" required style="width:100%;margin:5px 0 12px">
+<label for="suggestionBody">内容</label>
+<textarea id="suggestionBody" rows="4" maxlength="1200" placeholder="どんな機能が欲しいか、どう改善してほしいかを書いてね！" required style="width:100%;margin:5px 0 12px"></textarea>
+<div class="actions"><button type="submit">意見を保存する！</button></div>
+</form>
+<h3 style="margin:18px 0 8px">📮 保存したフィードバック</h3>
+<div id="suggestionList"><p style="color:var(--muted);font-size:13px">まだ意見はありません。</p></div>
+</div>
+
+<div class="saved"><h2 style="margin:18px 0 8px">📚 保存したキャラ</h2><div id="list"><p style="color:var(--muted);font-size:13px">まだキャラが保存されていません。</p></div>
+<div class="actions"><button class="secondary" type="button" id="export">データを書き出す</button><button class="secondary" type="button" id="importBtn">データを読み込む</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
+</section>
+</main>
+<footer>データはこのブラウザ内に保存されます。公式ゲームの性能を再現するものではなく、オリジナル設定用の工房です。</footer>
+<script>
+const $=id=>document.getElementById(id);
+const ids=['base','name','rarity','form','attribute','role','hp','attack','range','cost','changes','description'];
+let chars=JSON.parse(localStorage.getItem('nyankoWorkshop')||'[]'), editing=null, currentImage='';
+function data(){let d={};ids.forEach(id=>d[id]=$(id).value.trim());if(d.base==='__custom')d.base=$('baseCustom').value.trim();d.image=currentImage;return d}
+$('image').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{currentImage=reader.result;showImage(currentImage);};reader.readAsDataURL(file)});
+function showImage(src){$('imagePreview').style.display=src?'block':'none';$('characterImage').src=src||''}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function preview(){let d=data();$('preview').innerHTML=`<div id="imagePreview" style="display:${currentImage?'block':'none'};margin-bottom:12px"><img id="characterImage" alt="キャラクター画像" src="${currentImage}" style="display:block;max-width:100%;max-height:260px;object-fit:contain;margin:auto;border-radius:12px"></div><span class="tag">${esc(d.rarity)}</span><span class="tag">${esc(d.form)}</span><h3>${esc(d.name||'新しいにゃんこ')}</h3><div class="tag">${esc(d.base||'元キャラ未設定')} がベース</div><div class="tag">${esc(d.role)}</div><p>${esc(d.attribute||'属性・特性は未設定')}</p><p>${esc(d.changes||'改造ポイントは未設定')}</p><div class="stats">${[['体力','hp'],['攻撃力','attack'],['射程','range'],['コスト','cost']].map(([n,k])=>`<div class="stat"><small>${n}</small><b>${esc(d[k]||'未設定')}</b></div>`).join('')}</div><p>${esc(d.description)}</p>`}
+ids.forEach(id=>$(id).addEventListener('input',preview));
+$('base').addEventListener('change',()=>{$('baseCustom').style.display=$('base').value==='__custom'?'block':'none';preview()});$('baseCustom').addEventListener('input',preview);
+
+function reviewCharacter(){
+ const d=data(), notes=[], good=[];
+ const mode=$('reviewMode').value, strict=mode==='strict';
+ const hp=Number(d.hp), atk=Number(d.attack), range=Number(d.range), cost=Number(d.cost);
+ const has=(v)=>Number.isFinite(v)&&v>0;
+ const entered=[['体力',hp],['攻撃力',atk],['射程',range],['コスト',cost]].filter(x=>has(x[1]));
+ if(!d.name)notes.push('キャラ名を決めると、作品としてまとまりやすいよ。');
+ if(!d.base)notes.push('元キャラを選ぶと、改造の方向性が伝わりやすいよ。');
+ if(!d.changes)notes.push('改造したところを具体的に書いてみよう。見た目の個性を評価しやすくなるよ。');
+ if(!d.description&&!d.attribute)notes.push('能力や設定をひとこと追加すると、キャラの個性がもっと伝わるよ。');
+ if(entered.length<4)notes.push('性能の数値が未入力の項目があるよ。体力・攻撃力・射程・コストをそろえると、バランスを見やすくなる！');
+ if(has(hp)&&has(atk)){
+   const ratio=atk/hp;
+   if(ratio>1.5)notes.push('攻撃力が体力に対してかなり高め。高火力・低耐久の尖ったキャラにするならOK。');
+   else if(ratio<0.08)notes.push('体力に対して攻撃力は控えめ。壁役や耐久型として設計しているか確認してみよう。');
+   else good.push('体力と攻撃力の組み合わせに、役割を作れそう！');
+ }
+ if(has(range)){
+   if(range>=450)good.push('射程は長めのアタッカー・後衛として個性を出せそう。');
+   else if(range<=200)good.push('短射程を活かした前線型の設計にできそう。');
+   else good.push('中距離型として扱いやすそうな射程だね。');
+ }
+ if(has(cost)&&has(atk)){
+   if(cost<1000&&atk>20000)notes.push('低コストに対して攻撃力が高め。再生産の速さも想定すると強力になりそう。');
+   if(cost>5000&&atk<10000)notes.push('コストに対して攻撃力は控えめ。高体力・長射程・強い特性など、別の強みがあるか確認しよう。');
+ }
+ if(d.attribute)good.push('属性・特性が設定されていて、どんな敵に強いか想像しやすい！');
+ if(d.changes)good.push('改造ポイントが書かれているので、元キャラとの差別化ができているね。');
+ if(d.description)good.push('説明文があるので、キャラの世界観が伝わりやすい！');
+ if(strict){
+   if(!d.attribute)notes.push('属性・特性が未設定。誰に強いキャラなのか、性能の方向性を明確にしよう。');
+   if(!d.description)notes.push('説明文が未設定。能力の理由やキャラの個性まで説明できると完成度が上がるよ。');
+   if(has(cost)&&cost>=4500&&has(range)&&range<250)notes.push('高コストなのに射程が短め。前線で倒されやすいなら、コストに見合う強みが必要だよ。');
+   if(has(hp)&&has(range)&&range>=450&&hp<15000)notes.push('長射程に対して体力が低め。敵の攻撃を受けたときの場持ちを考えてみよう。');
+ }
+ const baseScore=strict?25:48;
+ const goodBonus=strict?5:9;
+ const notePenalty=strict?8:3;
+ const score=Math.max(1,Math.min(100,Math.round(baseScore+entered.length*(strict?6:9)+good.length*goodBonus-notes.length*notePenalty)));
+ const rank=score>=(strict?85:82)?'完成度が高い！':score>=(strict?65:60)?'なかなか良い！':score>=(strict?45:38)?'改善するともっと伸びる！':'まだまだ改造の余地あり！';
+ $('feedbackResult').innerHTML=`<span class="tag">${strict?'🔥 辛口審査':'🍬 甘口審査'} ／ 審査スコア ${score}/100</span><h3>${rank}</h3>
+ <p><b>👍 良いところ</b><br>${good.length?good.map(esc).join('<br>'):'まだ判断材料が少ないよ。設定を追加してみよう！'}</p>
+ <p><b>🔧 ${strict?'厳しめの指摘':'やさしい改善アドバイス'}</b><br>${notes.length?notes.map(esc).join('<br>'):'大きな不足は見当たらないよ！実際に戦わせたときの強さも想像してみよう。'}</p>
+ <p style="font-size:12px;color:var(--muted)">※${strict?'辛口審査は未入力項目やバランス面を厳しめに評価します。':'甘口審査は良いところを重視して、やさしめに評価します。'} どちらも入力内容から作る目安で、公式ゲームの実際の強さや数値を判定するものではありません。</p>`;
+}
+$('reviewBtn').addEventListener('click',reviewCharacter);
+
+
+let suggestions=JSON.parse(localStorage.getItem('nyankoSuggestions')||'[]');
+function renderSuggestions(){
+ const host=$('suggestionList');
+ if(!suggestions.length){host.innerHTML='<p style="color:var(--muted);font-size:13px">まだ意見はありません。</p>';return;}
+ host.innerHTML=suggestions.map((v,i)=>`<div class="saved-item" style="margin:8px 0"><div><span class="tag">${esc(v.type)}</span><strong style="display:block;margin-top:5px">${esc(v.title)}</strong><small>${esc(v.date)}</small><p style="white-space:pre-wrap;margin:7px 0 0">${esc(v.body)}</p></div><div class="saved-actions"><button class="danger" onclick="deleteSuggestion(${i})">削除</button></div></div>`).join('');
+}
+function saveSuggestions(){localStorage.setItem('nyankoSuggestions',JSON.stringify(suggestions));renderSuggestions();}
+$('suggestionForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const title=$('suggestionTitle').value.trim(), body=$('suggestionBody').value.trim();
+ if(!title||!body)return;
+ suggestions.unshift({type:$('suggestionType').value,title,body,date:new Date().toLocaleString('ja-JP')});
+ saveSuggestions();$('suggestionForm').reset();
+});
+window.deleteSuggestion=i=>{if(confirm('このフィードバックを削除する？')){suggestions.splice(i,1);saveSuggestions();}};
+
+function render(){if(!chars.length){$('list').innerHTML='<p style="color:var(--muted);font-size:13px">まだキャラが保存されていません。</p>';return}
+$('list').innerHTML=chars.map((c,i)=>`<div class="saved-item"><div><strong>${esc(c.name)}</strong><small>${esc(c.base||'元キャラ未設定')} / ${esc(c.rarity)} / ${esc(c.form)}</small></div><div class="saved-actions"><button class="secondary" onclick="loadChar(${i})">編集</button><button class="danger" onclick="deleteChar(${i})">削除</button></div></div>`).join('')}
+function persist(){localStorage.setItem('nyankoWorkshop',JSON.stringify(chars));render()}
+$('editor').addEventListener('submit',e=>{e.preventDefault();let d=data();if(!d.name)return;if(editing===null)chars.push(d);else chars[editing]=d;editing=null;persist();$('editor').reset();currentImage='';preview()});
+window.loadChar=i=>{let d=chars[i];ids.forEach(id=>$(id).value=d[id]||'');if(!['','ネコ','タンクネコ','バトルネコ','キモネコ','ウシネコ','ネコノトリ','ネコフィッシュ','ネコトカゲ','巨人ネコ','ネコ超人'].includes(d.base||'')){$('base').value='__custom';$('baseCustom').value=d.base;$('baseCustom').style.display='block';}else{$('baseCustom').value='';$('baseCustom').style.display='none';}currentImage=d.image||'';$('image').value='';editing=i;preview();window.scrollTo({top:0,behavior:'smooth'})};
+window.deleteChar=i=>{if(confirm('このキャラを削除する？')){chars.splice(i,1);persist()}};
+$('clear').onclick=()=>{editing=null;currentImage='';$('editor').reset();preview()};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(chars,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nyanko-original-characters.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!Array.isArray(v))throw Error();chars=v;persist();alert('読み込みました！')}catch{alert('読み込めないファイルです。')}e.target.value=''};
+preview();render();renderSuggestions();
+</script>
+</body></html>
